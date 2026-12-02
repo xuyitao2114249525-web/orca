@@ -36,6 +36,13 @@ export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight
       account: null,
       baseUrl: null,
       tokenConfigured: false
+    },
+    gitee: {
+      configured: false,
+      authenticated: false,
+      account: null,
+      baseUrl: null,
+      tokenConfigured: false
     }
   }
   const fallbackRefreshAgents: RefreshAgentsResult = {

@@ -1588,6 +1588,21 @@
         "switch": "切换",
         "unvetted": "未经验证的版本可能无法运行；允许降级到旧版。"
       }
+    },
+    "integrations": {
+      "gitee": {
+        "connectedDescription": "{{account}} · gitee.com 上的拉取请求",
+        "description": "通过 Gitee 私人令牌使用 gitee.com 上的拉取请求。",
+        "unavailable": "当前运行环境暂不支持查看 Gitee 状态。",
+        "setTokenPrefix": "将",
+        "tokenVariable": "ORCA_GITEE_TOKEN",
+        "setTokenSuffix": "设置为 Gitee 私人令牌，然后重启 Orca。该令牌只会发送给 gitee.com。",
+        "notAuthenticated": "已设置 ORCA_GITEE_TOKEN，但 Gitee 拒绝了该令牌。请检查令牌；如果修改了环境变量，请重启 Orca。",
+        "createToken": "创建令牌",
+        "searchTitle": "Gitee 集成",
+        "searchDescription": "通过 ORCA_GITEE_TOKEN 环境变量进行 Gitee 身份验证。",
+        "searchKeyword": "gitee"
+      }
     }
   },
   "menu": {

@@ -19,6 +19,8 @@ export type PreflightIntegrationStatuses = {
   giteaAccount: string | null
   giteaBaseUrl: string | null
   giteaTokenConfigured: boolean
+  giteeStatus: GiteaStatus
+  giteeAccount: string | null
 }
 
 type TokenApiPreflightStatus = {
@@ -107,13 +109,16 @@ export function getPreflightIntegrationStatuses(
       giteaStatus: 'checking',
       giteaAccount: null,
       giteaBaseUrl: null,
-      giteaTokenConfigured: false
+      giteaTokenConfigured: false,
+      giteeStatus: 'checking',
+      giteeAccount: null
     }
   }
 
   const bitbucket = preflightStatus.bitbucket
   const azureDevOps = preflightStatus.azureDevOps
   const gitea = preflightStatus.gitea
+  const gitee = preflightStatus.gitee
   return {
     ghStatus: maybeChecking('gh', refreshingProviders, ghStatusFromPreflight(preflightStatus.gh)),
     glabStatus: maybeChecking(
@@ -137,6 +142,8 @@ export function getPreflightIntegrationStatuses(
     giteaStatus: maybeChecking('gitea', refreshingProviders, giteaStatusFromPreflight(gitea)),
     giteaAccount: gitea?.account ?? null,
     giteaBaseUrl: gitea?.baseUrl ?? null,
-    giteaTokenConfigured: gitea?.tokenConfigured ?? false
+    giteaTokenConfigured: gitea?.tokenConfigured ?? false,
+    giteeStatus: maybeChecking('gitea', refreshingProviders, giteaStatusFromPreflight(gitee)),
+    giteeAccount: gitee?.account ?? null
   }
 }

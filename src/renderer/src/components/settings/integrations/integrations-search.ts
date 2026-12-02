@@ -177,6 +177,29 @@ export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
+    targetSectionId: INTEGRATION_SETTING_TARGET_IDS.gitea,
+    title: translate('settings.integrations.gitee.searchTitle', 'Gitee integration'),
+    description: translate(
+      'settings.integrations.gitee.searchDescription',
+      'Gitee authentication via the ORCA_GITEE_TOKEN environment variable.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.integrations.gitee.searchKeyword', 'gitee'),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.c450244ad7',
+        'integration'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.8c568d761c',
+        'pull request'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.integrations.search.2ec2bd328c',
+        'api token'
+      )
+    ]
+  },
+  {
     targetSectionId: INTEGRATION_SETTING_TARGET_IDS.jira,
     title: translate('auto.components.settings.integrations.search.d8906d60a9', 'Jira integration'),
     description: translate(

@@ -10,6 +10,7 @@ import {
 import { getAzureDevOpsAuthStatus } from '../azure-devops/client'
 import { getBitbucketAuthStatus } from '../bitbucket/client'
 import { getGiteaAuthStatus } from '../gitea/client'
+import { getGiteeAuthStatus } from '../gitea/gitee-auth-status'
 import { _resetKnownHostsCache } from '../gitlab/projects/gitlab-known-host-probe'
 import { mergePersistedWindowsPathAsync } from '../pty/environment/windows-environment-path'
 import type { WslPreflightTarget } from '../ipc/preflight/preflight-wsl-agent-detection'
@@ -51,26 +52,23 @@ export {
   detectInstalledAgentsWithShellPathHydration
 } from './installed-agent-detection'
 
+type TokenProviderPreflightStatus = {
+  configured: boolean
+  authenticated: boolean
+  account: string | null
+  baseUrl: string | null
+  tokenConfigured: boolean
+}
+
 export type PreflightStatus = {
   git: { installed: boolean }
   gh: { installed: boolean; authenticated: boolean }
   // Optional for older git/gh-only clients; GitLab consumers gate on authenticated.
   glab?: { installed: boolean; authenticated: boolean }
   bitbucket?: { configured: boolean; authenticated: boolean; account: string | null }
-  azureDevOps?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
-  gitea?: {
-    configured: boolean
-    authenticated: boolean
-    account: string | null
-    baseUrl: string | null
-    tokenConfigured: boolean
-  }
+  azureDevOps?: TokenProviderPreflightStatus
+  gitea?: TokenProviderPreflightStatus
+  gitee?: TokenProviderPreflightStatus
 }
 
 export { detectRemoteWindowsTerminalCapabilities }
@@ -322,13 +320,15 @@ async function executePreflightCheck(
     detectCommandRuntime('glab', context)
   ])
 
-  const [ghAuthenticated, glabAuthenticated, bitbucket, azureDevOps, gitea] = await Promise.all([
-    ghProbe.installed ? isGhAuthenticated(ghProbe) : Promise.resolve(false),
-    glabProbe.installed ? isGlabAuthenticated(glabProbe) : Promise.resolve(false),
-    getBitbucketAuthStatus(),
-    getAzureDevOpsAuthStatus(),
-    getGiteaAuthStatus()
-  ])
+  const [ghAuthenticated, glabAuthenticated, bitbucket, azureDevOps, gitea, gitee] =
+    await Promise.all([
+      ghProbe.installed ? isGhAuthenticated(ghProbe) : Promise.resolve(false),
+      glabProbe.installed ? isGlabAuthenticated(glabProbe) : Promise.resolve(false),
+      getBitbucketAuthStatus(),
+      getAzureDevOpsAuthStatus(),
+      getGiteaAuthStatus(),
+      getGiteeAuthStatus()
+    ])
 
   const status = {
     git: { installed: gitProbe.installed },
@@ -336,7 +336,8 @@ async function executePreflightCheck(
     glab: { installed: glabProbe.installed, authenticated: glabAuthenticated },
     bitbucket,
     azureDevOps,
-    gitea
+    gitea,
+    gitee
   }
   if (glabProbe.absent) {
     nativeGlabAbsent.add(status)

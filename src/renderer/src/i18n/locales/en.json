@@ -2469,6 +2469,19 @@
         "tokenNeedsServerUrlSuffix": ") so Orca only sends your token to your Gitea host.",
         "configureServerUrlPrompt": "and enter your Gitea server URL below (or set",
         "configureServerUrlPromptSuffix": ") for private repositories."
+      },
+      "gitee": {
+        "connectedDescription": "{{account}} · Pull requests on gitee.com",
+        "description": "Pull requests on gitee.com via a Gitee personal access token.",
+        "unavailable": "Gitee status is not available in this runtime yet.",
+        "setTokenPrefix": "Set",
+        "tokenVariable": "ORCA_GITEE_TOKEN",
+        "setTokenSuffix": "to a Gitee personal access token, then restart Orca. The token is only sent to gitee.com.",
+        "notAuthenticated": "ORCA_GITEE_TOKEN is set but Gitee rejected it. Check the token, then restart Orca if environment variables changed.",
+        "createToken": "Create token",
+        "searchTitle": "Gitee integration",
+        "searchDescription": "Gitee authentication via the ORCA_GITEE_TOKEN environment variable.",
+        "searchKeyword": "gitee"
       }
     }
   },
