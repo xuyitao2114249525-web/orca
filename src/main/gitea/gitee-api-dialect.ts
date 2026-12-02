@@ -1,4 +1,4 @@
-// Gitee serves a Gitea-shaped v1 API but rejects Gitea's `sort=recentupdate` and pages with `per_page`.
+// Gitee's v5 API is Gitea-shaped but rejects Gitea's `sort=recentupdate` and pages with `per_page`.
 export function isGiteeApiBaseUrl(baseUrl: string): boolean {
   try {
     const url = new URL(baseUrl)

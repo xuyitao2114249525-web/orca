@@ -1,5 +1,6 @@
 import { createRemoteRefProbeCache } from '../git/remotes/remote-ref-probe-cache'
 import { getPublicForgeProviderForHost } from '../../shared/git/remotes/public-forge-host'
+import { isGiteeApiBaseUrl } from './gitee-api-dialect'
 
 export type GiteaRepoRef = {
   host: string
@@ -57,7 +58,9 @@ function parsePath(pathname: string): { owner: string; repo: string; basePath: s
 }
 
 function apiBaseUrlFromWebBase(webBaseUrl: string): string {
-  return `${webBaseUrl.replace(/\/+$/, '')}/api/v1`
+  const base = webBaseUrl.replace(/\/+$/, '')
+  // Gitee's v1 alias answers reads but returns HTTP 500 for pull request creation; v5 is its supported API.
+  return isGiteeApiBaseUrl(base) ? `${base}/api/v5` : `${base}/api/v1`
 }
 
 function makeRepoRef(host: string, path: string, webOrigin: string): GiteaRepoRef | null {
