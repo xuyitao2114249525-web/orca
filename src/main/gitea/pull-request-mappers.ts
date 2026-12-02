@@ -93,7 +93,8 @@ export function deriveGiteaCommitStatus(rollup: RawGiteaCombinedStatus | null): 
 export function mapGiteaPullRequestState(
   raw: Pick<RawGiteaPullRequest, 'draft' | 'merged' | 'state'>
 ): GiteaPullRequestInfo['state'] {
-  if (raw.merged) {
+  // Gitee reports merges via `state: 'merged'` instead of the `merged` flag.
+  if (raw.merged || raw.state?.trim().toLowerCase() === 'merged') {
     return 'merged'
   }
   // Closed PRs can retain their draft flag; terminal state takes precedence.

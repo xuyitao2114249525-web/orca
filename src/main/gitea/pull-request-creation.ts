@@ -13,7 +13,12 @@ import {
   requestHostedReviewJson
 } from '../source-control/hosted-review-api-request'
 import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
-import { getGiteaAuthConfig, giteaAuthHeadersForBaseUrl } from './auth-config'
+import {
+  getGiteaAuthConfig,
+  giteaApiBaseUrlForRepo,
+  giteaAuthHeadersForBaseUrl
+} from './auth-config'
+import { isGiteeApiBaseUrl } from './gitee-api-dialect'
 import { getGiteaPullRequestForBranch, invalidateGiteaPullRequestScanForRepo } from './client'
 import { mapGiteaPullRequest, type RawGiteaPullRequest } from './pull-request-mappers'
 import { getGiteaRepoRef, type GiteaRepoRef } from './repository-ref'
@@ -21,15 +26,17 @@ import { getGiteaRepoRef, type GiteaRepoRef } from './repository-ref'
 const CREATE_REQUEST_TIMEOUT_MS = 60_000
 
 function configuredApiBaseUrl(repo: GiteaRepoRef): string {
-  return getGiteaAuthConfig().apiBaseUrl ?? repo.apiBaseUrl
+  return giteaApiBaseUrlForRepo(repo.apiBaseUrl)
 }
 
-export function isGiteaReviewCreationAuthenticated(): boolean {
+export async function isGiteaReviewCreationAuthenticated(
+  repoPath: string,
+  connectionId?: string | null
+): Promise<boolean> {
   const config = getGiteaAuthConfig()
-  return (
-    config.apiBaseUrl !== null &&
-    Object.keys(giteaAuthHeadersForBaseUrl(config.apiBaseUrl, config)).length > 0
-  )
+  const repo = await getGiteaRepoRef(repoPath, connectionId).catch(() => null)
+  const baseUrl = repo ? giteaApiBaseUrlForRepo(repo.apiBaseUrl, config) : config.apiBaseUrl
+  return baseUrl !== null && Object.keys(giteaAuthHeadersForBaseUrl(baseUrl, config)).length > 0
 }
 
 function apiUrl(repo: GiteaRepoRef, path: string): URL {
@@ -44,7 +51,8 @@ function apiErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function classifyCreateError(error: unknown): CreateHostedReviewResult {
+function classifyCreateError(error: unknown, gitee: boolean): CreateHostedReviewResult {
+  const providerName = gitee ? 'Gitee' : 'Gitea'
   const message = apiErrorMessage(error)
   if (message) {
     console.warn('createGiteaPullRequest failed:', message)
@@ -61,8 +69,9 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
     return {
       ok: false,
       code: 'auth_required',
-      error:
-        'Create PR failed: Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN and configure your Gitea server URL in Settings > Integrations (or set ORCA_GITEA_API_BASE_URL).',
+      error: gitee
+        ? 'Create PR failed: Gitee is not authenticated. Next step: set ORCA_GITEE_TOKEN to a Gitee personal access token.'
+        : 'Create PR failed: Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN and configure your Gitea server URL in Settings > Integrations (or set ORCA_GITEA_API_BASE_URL).',
       reason: 'auth_required'
     }
   }
@@ -86,15 +95,14 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
     return {
       ok: false,
       code: 'validation',
-      error:
-        'Create PR failed: Gitea rejected the pull request. Check the base branch and branch state, then try again.',
+      error: `Create PR failed: ${providerName} rejected the pull request. Check the base branch and branch state, then try again.`,
       reason: 'rejected'
     }
   }
   return {
     ok: false,
     code: 'unknown',
-    error: 'Create PR failed: Gitea could not create the pull request. Try again in a moment.',
+    error: `Create PR failed: ${providerName} could not create the pull request. Try again in a moment.`,
     reason: 'create_failed'
   }
 }
@@ -202,7 +210,7 @@ export async function createGiteaPullRequest(
           reason: 'creation_unconfirmed'
         }
   } catch (error) {
-    const classified = classifyCreateError(error)
+    const classified = classifyCreateError(error, isGiteeApiBaseUrl(configuredApiBaseUrl(repo)))
     if (
       !classified.ok &&
       (classified.code === 'already_exists' || classified.code === 'unknown_completion')

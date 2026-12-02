@@ -14,8 +14,10 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
+import { giteaPullRequestListSearchParams } from './gitee-api-dialect'
 import {
   getGiteaAuthConfig,
+  giteaApiBaseUrlForRepo,
   giteaAuthHeadersForBaseUrl,
   normalizeGiteaApiBaseUrl
 } from './auth-config'
@@ -44,7 +46,7 @@ type RequestOptions = {
 }
 
 function configuredApiBaseUrl(repo: GiteaRepoRef): string {
-  return getGiteaAuthConfig().apiBaseUrl ?? repo.apiBaseUrl
+  return giteaApiBaseUrlForRepo(repo.apiBaseUrl)
 }
 
 function apiUrl(baseUrl: string, path: string, searchParams?: RequestOptions['searchParams']): URL {
@@ -246,12 +248,11 @@ export async function getGiteaPullRequestForBranch(
           repo,
           `/repos/${encodedRepoPath(repo)}/pulls`,
           {
-            searchParams: {
-              state: 'all',
-              sort: 'recentupdate',
+            searchParams: giteaPullRequestListSearchParams(
+              configuredApiBaseUrl(repo),
               page,
-              limit: PULL_REQUEST_PAGE_LIMIT
-            },
+              PULL_REQUEST_PAGE_LIMIT
+            ),
             timeoutMs: PULL_REQUEST_LIST_TIMEOUT_MS
           },
           throwOnFailure
